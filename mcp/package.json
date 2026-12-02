@@ -1,0 +1,17 @@
+{
+  "name": "trendpulse-mcp",
+  "version": "1.0.0",
+  "description": "MCP server that lets AI agents (Claude, Cursor, Codex) spot fast-accelerating new GitHub repositories.",
+  "type": "module",
+  "bin": { "trendpulse-mcp": "index.js" },
+  "files": ["index.js", "README.md"],
+  "engines": { "node": ">=18" },
+  "keywords": ["mcp", "model-context-protocol", "github", "trending", "github-trending", "ai-agents", "claude", "developer-tools"],
+  "repository": { "type": "git", "url": "git+https://github.com/shivankneelamgarg/GithubTrendpulse.git", "directory": "mcp" },
+  "homepage": "https://shivankneelamgarg.github.io/GithubTrendpulse/",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  }
+}

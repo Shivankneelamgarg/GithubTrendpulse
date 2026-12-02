@@ -1,0 +1,5 @@
+{
+  "_comment": "Repos or owners to hide from TrendPulse. Lowercase 'owner/name' or 'owner'.",
+  "repos": [],
+  "owners": []
+}

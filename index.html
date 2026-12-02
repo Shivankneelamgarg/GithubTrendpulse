@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TrendPulse | Zero-Day GitHub Radar</title>
+    <meta name="description" content="TrendPulse spots fast-accelerating new GitHub repositories before they hit the trending page. Star velocity, acceleration, RSS feed, badges and an MCP server for AI agents.">
+    <meta property="og:title" content="TrendPulse | Zero-Day GitHub Radar">
+    <meta property="og:description" content="Catch breakout GitHub repos early: star velocity, acceleration and a shadow radar for small repos that are spiking.">
+    <meta property="og:image" content="preview.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="alternate" type="application/rss+xml" title="TrendPulse breakouts" href="feed.xml">
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,48 +17,71 @@
 </head>
 <body class="bloomberg-theme">
     <div class="scanlines"></div>
-    
+
     <header class="terminal-header">
         <div class="header-left">
             <span class="logo">TRENDPULSE // RADAR</span>
-            <span class="version">v1.0.4-LATEST</span>
+            <span class="version">v2.0.0</span>
         </div>
         <div class="header-right">
-            <span class="data-stream">SYNC: <span id="sync-status">LIVE</span></span>
-            <span class="timer" id="current-time">00:00:00 UTC</span>
+            <span class="data-stream">MODE: <span id="sync-status">LOADING</span></span>
+            <span class="data-stream">LAST_SCAN: <span id="last-scan">--</span></span>
+            <span class="timer" id="current-time">--:--:-- UTC</span>
         </div>
     </header>
 
     <main class="dashboard-grid">
-        <!-- Sidebar: High Velocity Signals -->
         <aside class="sidebar">
             <div class="panel-header">BREAKING_SIGNALS</div>
             <div id="signals-list" class="signals-container">
                 <div class="signal-item placeholder">AWAITING_DATA...</div>
             </div>
+
+            <div class="panel-header">SHADOW_RADAR // &lt;500★ SPIKING</div>
+            <div id="shadow-list" class="signals-container">
+                <div class="signal-item placeholder">AWAITING_DATA...</div>
+            </div>
+
+            <div class="panel-header">PLUG_IN</div>
+            <div class="signals-container plug">
+                <div class="signal-item">
+                    <div class="sig-header">[MCP] USE FROM CLAUDE / CURSOR</div>
+                    <code class="snippet">npx -y trendpulse-mcp</code>
+                </div>
+                <div class="signal-item">
+                    <div class="sig-header">[RSS] FEED</div>
+                    <a href="feed.xml" class="sig-link">feed.xml</a>
+                </div>
+            </div>
         </aside>
 
-        <!-- Main Radar Feed -->
         <section class="radar-feed">
             <div class="panel-header">
                 <span class="active-category" id="current-feed-label">GLOBAL_ACCELERATION_FEED</span>
-                <div class="radar-controls" style="display: flex; gap: 10px;">
-                    <select id="lang-filter" class="terminal-btn">
+                <div class="radar-controls">
+                    <input id="search" class="terminal-btn search" type="search" placeholder="SEARCH..." aria-label="Search repositories">
+                    <select id="lang-filter" class="terminal-btn" aria-label="Language">
                         <option value="">LANG: ALL</option>
-                        <option value="javascript">JAVASCRIPT</option>
-                        <option value="python">PYTHON</option>
-                        <option value="rust">RUST</option>
-                        <option value="go">GO</option>
                     </select>
-                    <select id="topic-filter" class="terminal-btn">
+                    <select id="topic-filter" class="terminal-btn" aria-label="Category">
                         <option value="">TOPIC: ALL</option>
                         <option value="ai">AI / LLM</option>
-                        <option value="agent">AGENTS</option>
-                        <option value="finance">FINANCE</option>
+                        <option value="agents">AGENTS</option>
+                        <option value="mcp">MCP</option>
+                        <option value="devtools">DEVTOOLS</option>
                         <option value="automation">AUTOMATION</option>
+                        <option value="security">SECURITY</option>
+                        <option value="finance">FINANCE</option>
                         <option value="ui">UI / UX</option>
                     </select>
-                    <button id="settings-btn" class="terminal-btn">SETTINGS</button>
+                    <select id="sort-by" class="terminal-btn" aria-label="Sort by">
+                        <option value="pulse">SORT: PULSE</option>
+                        <option value="velocity">SORT: VELOCITY</option>
+                        <option value="acceleration">SORT: ACCEL</option>
+                        <option value="stars">SORT: STARS</option>
+                        <option value="newest">SORT: NEWEST</option>
+                    </select>
+                    <label class="terminal-btn toggle"><input type="checkbox" id="shadow-only"> SHADOW_ONLY</label>
                 </div>
             </div>
             <div class="feed-container">
@@ -62,47 +91,34 @@
                             <th>RANK</th>
                             <th>REPOSITORY</th>
                             <th>STARS</th>
-                            <th>VELOCITY (S/HR)</th>
-                            <th>PULSE_SCORE</th>
+                            <th title="Stars per hour over the last tracked window">VELOCITY ★/HR</th>
+                            <th title="Change in velocity per hour">ACCEL</th>
+                            <th>24H</th>
+                            <th>PULSE</th>
                             <th>TRAJECTORY</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody id="radar-body">
-                        <!-- Rows injected by app.js -->
-                        <tr>
-                            <td colspan="6" class="loading-state">INITIALIZING_VELOCITY_ENGINE...</td>
-                        </tr>
+                        <tr><td colspan="9" class="loading-state">INITIALIZING_VELOCITY_ENGINE...</td></tr>
                     </tbody>
                 </table>
             </div>
         </section>
     </main>
 
-    <!-- Settings Modal -->
-    <div id="settings-modal" class="modal hidden">
-        <div class="modal-content">
-            <h3>TERMINAL_CONFIG</h3>
-            <div class="input-group">
-                <label for="gh-token">GITHUB_PERSONAL_ACCESS_TOKEN</label>
-                <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx">
-                <small>Required for 5,000 req/hr limit. Token stays in your localStorage.</small>
-            </div>
-            <div class="modal-actions">
-                <button id="save-settings" class="terminal-btn primary">APPLY_CHANGES</button>
-                <button id="close-modal" class="terminal-btn">CLOSE</button>
-            </div>
-        </div>
-    </div>
-
     <footer class="terminal-footer">
         <div class="status-bar">
-            <span>LIMIT: <span id="rate-limit">5000/5000</span></span>
+            <span>TRACKED: <span id="tracked-count">0</span></span>
+            <span>SHOWING: <span id="showing-count">0</span></span>
             <span>ENGINE: <span id="engine-status">IDLE</span></span>
         </div>
         <div class="footer-note">
-            CREATED_BY_SHIVANK_STUDIOS // OPTIMIZED_FOR_2026
+            NOT AFFILIATED WITH GITHUB // <a href="https://github.com/shivankneelamgarg/GithubTrendpulse" class="sig-link">SOURCE</a> // CREATED_BY_SHIVANK_STUDIOS
         </div>
     </footer>
+
+    <div id="toast" class="toast hidden" role="status"></div>
 
     <script src="app.js"></script>
 </body>

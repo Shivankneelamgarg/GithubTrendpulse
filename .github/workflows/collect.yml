@@ -1,37 +1,59 @@
-name: Collect trend data
+name: Collect trend data and deploy
 
 on:
   schedule:
-    - cron: "17 */2 * * *"   # every 2 hours
+    - cron: "17 * * * *"   # every hour
+  push:
+    branches: [main]
   workflow_dispatch: {}
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: collect
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  collect:
+  collect-and-deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Restore star history from the live site
+        run: |
+          SITE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          SITE=$(echo "$SITE" | tr '[:upper:]' '[:lower:]')
+          mkdir -p data
+          if curl -fsSL "$SITE/data/history.json" -o /tmp/history.json; then
+            mv /tmp/history.json data/history.json
+            echo "Restored history from $SITE"
+          else
+            echo "No live history yet, using the copy in the repo"
+          fi
+
       - name: Snapshot GitHub stars
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/collect.mjs
-      - name: Commit data
+
+      - name: Prepare site
         run: |
-          git config user.name "trendpulse-bot"
-          git config user.email "trendpulse-bot@users.noreply.github.com"
-          git add data feed.xml
-          if git diff --cached --quiet; then
-            echo "No changes"
-          else
-            git commit -m "data: snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
-            git push
-          fi
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'mcp/node_modules' --exclude '_site' ./ _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

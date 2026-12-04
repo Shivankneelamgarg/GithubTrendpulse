@@ -30,9 +30,12 @@ jobs:
           node-version: 20
 
       - name: Restore star history from the live site
+        env:
+          REPOSITORY_OWNER: ${{ github.repository_owner }}
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
         run: |
-          SITE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          SITE=$(echo "$SITE" | tr '[:upper:]' '[:lower:]')
+          # Pages paths are case-sensitive; only normalize the hostname.
+          SITE="https://${REPOSITORY_OWNER,,}.github.io/${REPOSITORY_NAME}"
           mkdir -p data
           if curl -fsSL "$SITE/data/history.json" -o /tmp/history.json; then
             mv /tmp/history.json data/history.json

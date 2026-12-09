@@ -1,26 +1,31 @@
-# TrendPulse ⚡
+# TrendPulse
 
-**Spot fast-accelerating new GitHub repos early, from your browser or from your AI agent.**
+**Find new GitHub repos taking off while they’re still small.**
 
-[**Live dashboard**](https://shivankneelamgarg.github.io/GithubTrendpulse/) · [RSS feed](https://shivankneelamgarg.github.io/GithubTrendpulse/feed.xml) · [MCP server](mcp/)
+TrendPulse ranks repos created in the last 14 days by how fast they’re gaining stars. See which projects are picking up momentum and how their star counts have changed. The dashboard opens without an account or GitHub token.
 
-```bash
-npx -y trendpulse-mcp      # give Claude / Cursor / Codex a GitHub breakout radar
-```
+[**See what’s gaining stars now →**](https://shivankneelamgarg.github.io/GithubTrendpulse/) · [RSS feed](https://shivankneelamgarg.github.io/GithubTrendpulse/feed.xml) · [MCP for AI agents](#use-it-from-an-ai-agent-mcp)
 
-![TrendPulse dashboard](preview.png)
+![TrendPulse dashboard showing new GitHub repos and their recent star growth](preview.png)
 
-> TrendPulse is an independent tool. It is not affiliated with or endorsed by GitHub, Inc. It uses the public GitHub REST API.
+## A breakout TrendPulse tracked
 
-## What it does
+[Fast-RUA](https://github.com/roboterax/Fast-RUA), a real-time robot-use agent, had **166 stars** when TrendPulse recorded it on **7 December 2026**. By the **9 December** snapshot it had **421 stars**, a gain of **255** across those readings.
 
-- **Star velocity and acceleration.** A scheduled GitHub Action snapshots star counts of repos created in the last 14 days every 2 hours. TrendPulse ranks them by how fast they gain stars *now*, and whether that speed is rising or falling.
-- **Shadow radar.** Flags small repos (under 500 stars) that are gaining 5+ stars an hour, before they show up anywhere else.
-- **Trajectory sparklines.** Every repo shows its recent star curve and a tag: `ACCELERATING`, `STEADY`, `COOLING` or `NEW_SIGNAL`.
-- **Filters.** Language, category (AI, agents, MCP, devtools, automation, security, finance, UI), search, sort, shadow-only.
-- **MCP server.** Ask your agent "what AI agent repos are breaking out this week?" and get live answers.
-- **RSS feed and README badges.** Follow breakouts in any reader, and let repo owners show off their rank.
-- **No token needed.** Visitors never enter a GitHub token. Data comes from static snapshots on GitHub Pages.
+| TrendPulse snapshot (IST) | GitHub stars |
+| --- | ---: |
+| 7 Dec 2026, 6:40 pm | 166 |
+| 9 Dec 2026, 8:15 pm | 421 |
+
+That same 9 December snapshot ranked iDroid #1, MRNote #5 and SleepyToken #15. Rankings change as new snapshots come in.
+
+## What you can do
+
+- **Find small repos gaining momentum.** Turn on Shadow Radar for repos under 500 stars gaining at least 5 stars an hour.
+- **See the trend behind the rank.** Check stars per hour and recent star history, then filter by language or category.
+- **Follow discoveries your way.** Use the dashboard, subscribe in an RSS reader, or ask your AI agent, “Which open-source AI tools are picking up stars today?”
+
+The collector is scheduled hourly on GitHub Actions. Check the dashboard’s snapshot timestamp for the latest successful update.
 
 ## Use it from an AI agent (MCP)
 
@@ -62,7 +67,7 @@ If your repo is in the top 100, click **BADGE** next to it on the dashboard to c
 ## How it works
 
 ```
-GitHub Action (every 2h) → scripts/collect.mjs → data/latest.json, data/history.json,
+Scheduled GitHub Action → scripts/collect.mjs → data/latest.json, data/history.json,
                                                    data/badges/*.json, feed.xml
 GitHub Pages → index.html + app.js read data/latest.json
 trendpulse-mcp → reads the same latest.json over HTTPS
@@ -72,9 +77,9 @@ If the snapshot is missing, the dashboard falls back to a single token-free call
 
 ## Run it yourself
 
-1. Fork the repo and enable **GitHub Pages** (Settings → Pages → deploy from `main`, root).
-2. In **Settings → Actions → General**, set workflow permissions to **Read and write**.
-3. Run **Actions → Collect trend data → Run workflow** once. After that it runs every 2 hours.
+1. Fork the repo and enable **GitHub Actions** on the fork.
+2. Under **Settings → Pages**, select **GitHub Actions** as the source.
+3. Run **Actions → Collect trend data and deploy → Run workflow**. Enable scheduled runs on the fork if you want automatic updates.
 
 Local preview:
 
@@ -90,3 +95,5 @@ Issues and PRs are welcome: [open an issue](https://github.com/shivankneelamgarg
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+TrendPulse is an independent project that uses the public GitHub REST API.

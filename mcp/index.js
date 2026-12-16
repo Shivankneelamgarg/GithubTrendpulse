@@ -49,7 +49,7 @@ function ageText(hours) {
 }
 
 function summarize(r, rank) {
-  const accel = r.acceleration === null || r.acceleration === undefined ? 'n/a (seen once)' : `${r.acceleration > 0 ? '+' : ''}${r.acceleration} ★/hr per hr`;
+  const accel = r.acceleration === null || r.acceleration === undefined ? 'n/a (not enough history)' : `${r.acceleration > 0 ? '+' : ''}${r.acceleration} ★/hr per hr`;
   return [
     `${rank ? `#${rank} ` : ''}${r.full_name}${r.shadow ? '  [SHADOW: <500★ and spiking]' : ''}`,
     `  ${r.description || '(no description)'}`,

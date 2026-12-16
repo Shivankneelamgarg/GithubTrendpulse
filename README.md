@@ -59,7 +59,7 @@ If your repo is in the top 100, click **BADGE** next to it on the dashboard to c
 
 | Metric | Meaning |
 | --- | --- |
-| Velocity | Stars per hour over the last tracked window (up to 6h). Repos seen only once use their lifetime average. |
+| Velocity | Stars per hour over the last tracked window (about 6h, longer if collector runs were missed; the label shows the real span). Repos seen only once use their lifetime average. |
 | Acceleration | Change in velocity per hour, comparing the last window with the one before it. |
 | 24h | Stars gained in the last 24 hours, once we have that much history. |
 | Pulse | velocity × log10(stars) × acceleration boost (0.5–2×) × youth boost (up to 1.5× for repos under 3 days old). |

@@ -119,20 +119,6 @@ async function readJson(file, fallback) {
   try { return JSON.parse(await readFile(file, 'utf8')); } catch { return fallback; }
 }
 
-/** Stars gained between (now - hours) and now, using interpolation on history. */
-function starsAt(history, t) {
-  if (!history.length) return null;
-  if (t <= history[0][0]) return history[0][1];
-  for (let i = 1; i < history.length; i++) {
-    const [t1, s1] = history[i];
-    if (t1 >= t) {
-      const [t0, s0] = history[i - 1];
-      return s0 + (s1 - s0) * ((t - t0) / (t1 - t0 || 1));
-    }
-  }
-  return history[history.length - 1][1];
-}
-
 function metrics(repo, history, now) {
   const stars = repo.stargazers_count;
   const ageH = Math.max((now - new Date(repo.created_at).getTime()) / HOUR, 1);
@@ -141,20 +127,26 @@ function metrics(repo, history, now) {
   const first = history[0];
   const trackedH = first ? (now - first[0]) / HOUR : 0;
 
-  // Recent velocity: last 6h if we have it, else whatever history we have, else lifetime.
-  let recentVel = lifetimeVel, prevVel = null, basis = 'lifetime', span = 6;
-  if (trackedH >= 1) {
-    span = Math.min(6, trackedH);
-    recentVel = (stars - starsAt(history, now - span * HOUR)) / span;
+  // Use only real snapshots. Runs can be many hours apart, so never interpolate
+  // inside a gap: that reports one long average as two "6h" windows (accel = 0).
+  const past = history.filter(([t]) => now - t >= HOUR);
+  const pickBefore = (t) => past.filter(([pt]) => pt <= t).at(-1);
+
+  let recentVel = lifetimeVel, prevVel = null, accel = null, basis = 'lifetime';
+  const base = pickBefore(now - 5.5 * HOUR) || past[0];
+  if (base) {
+    const span = (now - base[0]) / HOUR;
+    recentVel = (stars - base[1]) / span;
     basis = `${Math.round(span)}h`;
-    if (trackedH >= 2 * span) {
-      const a = starsAt(history, now - 2 * span * HOUR);
-      const b = starsAt(history, now - span * HOUR);
-      prevVel = (b - a) / span;
+    const older = pickBefore(base[0] - 5.5 * HOUR);
+    if (older) {
+      prevVel = (base[1] - older[1]) / ((base[0] - older[0]) / HOUR);
+      // change in velocity divided by the distance between the two window midpoints
+      accel = (recentVel - prevVel) / ((now - older[0]) / 2 / HOUR);
     }
   }
-  const accel = prevVel === null ? null : (recentVel - prevVel) / span; // stars/hr per hour
-  const delta24h = trackedH >= 20 ? Math.round(stars - starsAt(history, now - 24 * HOUR)) : null;
+  const dayAgo = past.filter(([t]) => now - t >= 20 * HOUR && now - t <= 30 * HOUR).at(-1);
+  const delta24h = dayAgo ? Math.round((stars - dayAgo[1]) * 24 * HOUR / (now - dayAgo[0])) : null;
 
   let trajectory = 'NEW';
   if (prevVel !== null) {
